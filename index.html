@@ -6755,6 +6755,14 @@ function buildGradeSheets(){
 const EVAL_SYNC=true;
 const EVAL_URL_KEY="tabataEvalUrl", EVAL_SENT_KEY="tabataEvalSentAt", EVAL_HASH_KEY="tabataEvalHash";
 function evalFp(t){ t=String(t); let h=5381; for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0; return "f"+h+"_"+t.length; }   // 글자로 시작해 시트가 숫자·날짜로 바꾸지 않게
+/* ㉰5 판단용 — 운동한 날 가운데 성찰을 안 쓴 날이 있는가 (늦게 쓴 것도 쓴 것으로 인정, 2026-11-28 선생님) */
+function reflectGap(name,cls,rf,fin){
+  const days=new Set(records.filter(r=>r.name===name&&String(r.cls)===String(cls)).map(r=>String(r.date).slice(0,10)));
+  const wrote=new Set(Object.values((rf&&rf.logs)||{}).map(l=>String(l.workDate||l.date||"").slice(0,10)));
+  const miss=[...days].filter(d=>!wrote.has(d)).length;
+  const base=!days.size?"운동 기록 없음":miss?"⚠ "+miss+"일 빠짐 ("+(days.size-miss)+"/"+days.size+"일)":"빠짐 없음 ("+days.size+"일)";
+  return base+(fin?"":" · ⚠ 돌아보기 없음");
+}
 function buildEvalSheets(){
   const cs=classNames();
   if(!cs.length)return null;
@@ -6774,7 +6782,7 @@ function buildEvalSheets(){
       "조심할 부위":p?(p.careText||""):"", "③ 어떻게 고려했나":p?(p.careWhy||""):"",
       "주 실천":p&&(p.freq||p.target)?("지금 "+(p.freq||"-")+"회 → 목표 "+(p.target||"-")+"회"):"", "실천 시간·장소":p?(p.when||""):"", "④ 확인 방법":p?(p.check||""):"", "처음 낸 날":first,
       "㉰① 체력 변화":f.q1||"", "㉰② 나아진 점":f.q2||"", "㉰③ 어려웠던 운동":f.q3||"", "㉰④ 계획 실천":f.q4||"", "㉰⑤ 앞으로의 계획":f.q5||"",
-      "성찰 횟수":logCount(rf), "㉯ 점수(참고)":g.score===""?"":Number(g.score), "㉯ 항목 ①~⑤":["task","hr","acc","self","gain"].map(k=>g.ok[k]?"○":"×").join(" "),
+      "성찰 횟수":reflectGap(s.name,c,rf,fin), "㉯ 점수(참고)":g.score===""?"":Number(g.score), "㉯ 항목 ①~⑤":["task","hr","acc","self","gain"].map(k=>g.ok[k]?"○":"×").join(" "),
       "㉮지문":p?evalFp(ptxt):"", "㉰지문":fin?evalFp(ftxt):""};
     return head.map(k=>v[k]===undefined?"":v[k]);
   }))}));
