@@ -6763,6 +6763,7 @@ function reflectGap(name,cls,rf,fin){
   const base=!days.size?"운동 기록 없음":miss?"⚠ "+miss+"일 빠짐 ("+(days.size-miss)+"/"+days.size+"일)":"빠짐 없음 ("+days.size+"일)";
   return base+(fin?"":" · ⚠ 돌아보기 없음");
 }
+const PLAN_DUE="2026-11-27";   // 이번 학기 운동계획서 마감일 (2026-11-28 선생님). 다음 학기에는 학기 초 날짜로 바꾼다. 비우면 표시 없음
 function buildEvalSheets(){
   const cs=classNames();
   if(!cs.length)return null;
@@ -6780,7 +6781,7 @@ function buildEvalSheets(){
       "목표":p?((GOAL_LABEL[p.goal]||"")+(p.aim?" — "+p.aim:"")):"", "① 왜 이 목표를 골랐나":p?(p.goalWhy||""):"",
       "운동 구성":p?sq.map(k=>EXNAME[k]||k).join("→"):"", "운동·휴식":p&&p.work?(p.work+"초/"+p.rest+"초 × "+p.rounds+"R"):"", "② 왜 이 운동들을 골랐나":p?(p.reason||""):"",
       "조심할 부위":p?(p.careText||""):"", "③ 어떻게 고려했나":p?(p.careWhy||""):"",
-      "주 실천":p&&(p.freq||p.target)?("지금 "+(p.freq||"-")+"회 → 목표 "+(p.target||"-")+"회"):"", "실천 시간·장소":p?(p.when||""):"", "④ 확인 방법":p?(p.check||""):"", "처음 낸 날":first,
+      "주 실천":p&&(p.freq||p.target)?("지금 "+(p.freq||"-")+"회 → 목표 "+(p.target||"-")+"회"):"", "실천 시간·장소":p?(p.when||""):"", "④ 확인 방법":p?(p.check||""):"", "처음 낸 날":first&&PLAN_DUE&&first>PLAN_DUE?"⚠ "+first+" (마감 뒤)":first,
       "㉰① 체력 변화":f.q1||"", "㉰② 나아진 점":f.q2||"", "㉰③ 어려웠던 운동":f.q3||"", "㉰④ 계획 실천":f.q4||"", "㉰⑤ 앞으로의 계획":f.q5||"",
       "성찰 횟수":reflectGap(s.name,c,rf,fin), "㉯ 점수(참고)":g.score===""?"":Number(g.score), "㉯ 항목 ①~⑤":["task","hr","acc","self","gain"].map(k=>g.ok[k]?"○":"×").join(" "),
       "㉮지문":p?evalFp(ptxt):"", "㉰지문":fin?evalFp(ftxt):""};
